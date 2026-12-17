@@ -13,6 +13,7 @@ from playwright.async_api import async_playwright
 DATA = Path(os.environ.get("DIVE_LOG_DATA", "/data/dive-log"))
 WWW = Path(__file__).parent / "www"
 PADI = "https://learning.padi.com/logbook"
+SCROLL_SCRIPT = Path(__file__).with_name("scroll.js").read_text()
 INGRESS = "172.30.32.2"
 
 
@@ -152,6 +153,30 @@ async def close_browser(req):
     return web.json_response({})
 
 
+async def scroll(req):
+    data = await req.json()
+    direction = {"up": -1, "down": 1}.get(data.get("direction"))
+    if direction is None:
+        raise web.HTTPBadRequest(text="Choose a scroll direction.")
+    async with session.lock:
+        if not session.context:
+            raise web.HTTPConflict(text="Open the PADI browser first.")
+        for page in reversed(session.context.pages):
+            if not await page.evaluate("document.visibilityState === 'visible'"):
+                continue
+            frames = sorted(page.frames, key=lambda frame: frame == page.main_frame)
+            for frame in frames:
+                host = urlsplit(frame.url).hostname or ""
+                if host != "padi.com" and not host.endswith(".padi.com"):
+                    continue
+                if frame != page.main_frame and not await (await frame.frame_element()).is_visible():
+                    continue
+                if await frame.evaluate(SCROLL_SCRIPT, direction):
+                    return web.json_response({"moved": True})
+            break
+    return web.json_response({"moved": False})
+
+
 async def preview(req):
     async with session.lock:
         return web.json_response({"text": await session.preview()})
@@ -203,6 +228,7 @@ def app():
     server = web.Application(middlewares=[guard], client_max_size=1024**2)
     server.router.add_post("/api/open",open_browser)
     server.router.add_post("/api/close",close_browser)
+    server.router.add_post("/api/scroll",scroll)
     server.router.add_post("/api/preview",preview)
     server.router.add_get("/api/dives",archive)
     server.router.add_post("/api/dives",archive)

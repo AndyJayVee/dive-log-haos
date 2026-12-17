@@ -39,9 +39,15 @@ action("open",async () => {
   const viewer = new URL("desktop/vnc.html",location.href);
   viewer.search = new URLSearchParams({autoconnect:"1",resize:"scale",reconnect:"0",path:relay.pathname.slice(1)+relay.search});
   el("screen").src = viewer;
-  el("screen").hidden = el("read").hidden = el("close").hidden = false;
+  el("scrollControls").hidden = el("screen").hidden = el("read").hidden = el("close").hidden = false;
   el("status").textContent = "Open a dive in Logbook. You can also select just the text you want to keep.";
 });
+for (const [button, direction] of [["scrollUp", "up"], ["scrollDown", "down"]]) {
+  action(button, async () => {
+    const {moved} = await api("scroll", {direction});
+    el("status").textContent = moved ? "" : "No further scrolling in this direction.";
+  });
+}
 action("read",async () => {
   const {text} = await api("preview",{});
   el("details").value = text;
@@ -57,7 +63,7 @@ action("save",async () => {
 action("close",async () => {
   await api("close",{});
   el("screen").src = "about:blank";
-  el("screen").hidden = el("read").hidden = el("close").hidden = true;
+  el("scrollControls").hidden = el("screen").hidden = el("read").hidden = el("close").hidden = true;
   el("status").textContent = "PADI session closed.";
 });
 api("dives").then(showDives).catch(error=>{el("status").textContent=error.message;});

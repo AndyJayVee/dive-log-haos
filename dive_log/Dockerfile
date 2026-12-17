@@ -9,5 +9,5 @@ RUN pip install --no-cache-dir playwright==1.58.0 'aiohttp>=3.12,<4' \
  && cp -RL /usr/share/novnc/vnc.html /usr/share/novnc/app /usr/share/novnc/core /usr/share/novnc/vendor /app/www/desktop/
 WORKDIR /app
 COPY www/ www/
-COPY server.py start.sh ./
+COPY server.py scroll.js start.sh ./
 CMD ["sh", "start.sh"]
