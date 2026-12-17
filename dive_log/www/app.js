@@ -3,6 +3,8 @@ const byId = id => document.getElementById(id);
 const rows = byId("rows");
 let subsurface = null;
 let revision = 0;
+let importedDives = [];
+let canWritePadi = false;
 
 function readSubsurface(text) {
   const doc = new DOMParser().parseFromString(text, "application/xml");
@@ -62,9 +64,9 @@ function render() {
   results.replaceChildren();
   if (!subsurface) return;
   let padi;
-  try { padi = readPadi(rows.value); }
+  try { padi = [...importedDives, ...readPadi(rows.value)]; }
   catch(e) { byId("status").textContent=e.message; return; }
-  byId("status").textContent = subsurface.length+" in Subsurface · "+padi.length+" entered from PADI";
+  byId("status").textContent = subsurface.length+" in Subsurface · "+padi.length+" from PADI";
   const indexed = dives => {
     const dates = new Map();
     for (const dive of dives) {
@@ -122,6 +124,12 @@ function render() {
     if(matched.has(d)) continue;
     const li=document.createElement("li");
     li.textContent=describe(d)+(padiDays.has(d.date) ? " — compare with the PADI dives on this date" : " — missing from the PADI list you entered");
+    if (canWritePadi && d.site && d.time && Number(d.minutes)>0 && Number(d.depth)>0) {
+      const add = document.createElement("button");
+      add.textContent = "Add to PADI";
+      add.onclick = () => openWriteDialog(d);
+      li.append(" ", add);
+    }
     list.append(li);
   }
   if(!list.children.length) list.textContent="All Subsurface dives matched.";

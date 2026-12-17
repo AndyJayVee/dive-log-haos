@@ -10,3 +10,10 @@ The archive stores reviewed text. It does not import photos or generate Subsurfa
 
 ## Compare logbooks
 Open an uncompressed Subsurface XML or SSRF export. Use the manual PADI list to enter dives or paste tab-separated rows with the date (YYYY-MM-DD), start time (HH:MM), site, duration in minutes and maximum depth in metres. Use local time for both logs. Review potential matches before exporting selected dives as XML for import into Subsurface. Use **Save PADI list** before closing the comparison page.
+
+## Connect directly to PADI
+On the main Dive Log screen, enter your PADI email and password and select **Connect to PADI**. These credentials are used by the local PADI-MCP process. Disconnecting or restarting the app ends the session. Use **Import all PADI dives** to store metric dive records on Home Assistant. Repeated imports update matching PADI IDs. Open **Saved PADI dives** to check the details. Attached images are separate from the JSON export.
+
+To log a selected recreational Subsurface dive, enable **Allow adding a selected dive** when connecting. Open your Subsurface XML export and review the comparison. Select **Add to PADI**, confirm the title and dive type, then select **Save this dive to PADI**. The app sends the date, site, start time, depth and duration. If confirmation is lost, import again and check your PADI logbook. Previous submissions are recorded locally to prevent accidental repeats. Social-only sign-ins and extra verification may require attention on the PADI website.
+
+The app bundles the unofficial [PADI-MCP](https://github.com/Mrc527/PADI-MCP) project under the MIT license. It communicates with PADI using a local process.

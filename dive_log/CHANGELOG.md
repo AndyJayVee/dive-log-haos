@@ -1,3 +1,6 @@
+## 0.3.0
+- Connect directly through the bundled PADI-MCP adapter, import full metric records and add individually reviewed Subsurface dives.
+
 ## 0.2.1
 - Scroll the PADI dive list using dedicated up and down buttons on a phone.
 

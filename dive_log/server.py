@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from connector import Connector
 from aiohttp import web, WSMsgType
 from playwright.async_api import async_playwright
 
@@ -121,12 +122,12 @@ async def guard(req, handler):
         if req.method == "POST" and req.headers.get("X-Dive-Log") != "1":
             raise web.HTTPForbidden()
         with database() as conn:
-            if req.path == "/api/open" and req.method == "POST":
+            if req.path in ("/api/open","/api/padi/connect") and req.method == "POST":
                 conn.execute("INSERT OR IGNORE INTO owner VALUES(1, ?)", (user,))
             row = conn.execute("SELECT user FROM owner WHERE id=1").fetchone()
             if row and row["user"] != user:
                 raise web.HTTPForbidden(text="This Dive Log belongs to another Home Assistant user.")
-            if not row and req.path.startswith("/api/") and not (req.path == "/api/dives" and req.method == "GET"):
+            if not row and req.path.startswith("/api/") and not (req.path in ("/api/dives","/api/padi/stored") and req.method == "GET"):
                 raise web.HTTPForbidden()
     response = await handler(req)
     response.headers["Cache-Control"] = "no-store"
@@ -226,6 +227,12 @@ def app():
         conn.executescript("CREATE TABLE IF NOT EXISTS owner(id INTEGER PRIMARY KEY, user TEXT NOT NULL);"
                            "CREATE TABLE IF NOT EXISTS dives(hash TEXT PRIMARY KEY,title TEXT,text TEXT,saved TEXT);")
     server = web.Application(middlewares=[guard], client_max_size=1024**2)
+    connector = Connector(database)
+    server.router.add_post("/api/padi/connect",connector.connect)
+    server.router.add_post("/api/padi/disconnect",connector.disconnect)
+    server.router.add_post("/api/padi/import",connector.import_all)
+    server.router.add_post("/api/padi/create",connector.create)
+    server.router.add_get("/api/padi/stored",connector.stored)
     server.router.add_post("/api/open",open_browser)
     server.router.add_post("/api/close",close_browser)
     server.router.add_post("/api/scroll",scroll)
@@ -238,6 +245,7 @@ def app():
     server.router.add_get("/",index)
     server.router.add_static("/", WWW)
     async def cleanup(_):
+        await connector.close()
         await session.close()
     server.on_cleanup.append(cleanup)
     return server

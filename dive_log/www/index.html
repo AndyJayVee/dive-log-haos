@@ -2,11 +2,18 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dive Log</title><link rel="stylesheet" href="style.css">
 <main><header><p>My dives</p><h1>Dive Log</h1></header>
-<section><h2>PADI logbook</h2><p>Open your PADI account to view and save dives on Home Assistant.</p><a href="padi.html">Open PADI logbook</a></section>
+<section><h2>PADI account</h2>
+<form id="padiConnect"><label>PADI email<input name="email" type="email" autocomplete="username" required></label>
+<label>PADI password<input name="password" type="password" autocomplete="current-password" required></label>
+<label><span><input type="checkbox" name="write"> Allow adding a selected dive</span></label><button>Connect to PADI</button></form>
+<div class="actions"><button id="padiImport" disabled>Import all PADI dives</button><button id="padiDisconnect" hidden>Disconnect</button></div>
+<p role="status" id="padiStatus"></p><details><summary>Saved PADI dives</summary><div id="padiRecords"></div></details>
+<a href="padi.html">Open PADI website and text archive</a></section>
 <section><h2>Subsurface</h2><label>Open your XML or SSRF export <input type="file" id="xml" accept=".xml,.ssrf"></label><output id="xmlStatus"></output></section>
 <section><h2>Manual PADI list</h2><p>Enter your dives from PADI. Save the list to a file to continue later. Your dive data stays in this browser window.</p>
 <form id="entry"><label>Date<input required type="date" name="date"></label><label>Start time<input type="time" name="time"></label><label>Dive site<input name="site"></label><label>Duration (min)<input type="number" min="0" step="1" name="minutes"></label><label>Max depth (m)<input type="number" min="0" step="0.1" name="depth"></label><button>Add dive</button></form>
 <details><summary>View list or paste multiple dives</summary><label>Paste tab-separated columns in form order, without a header row<textarea id="rows" rows="6"></textarea></label></details>
 <div class="actions"><button id="backup">Save PADI list</button><label>Open saved list<input type="file" id="restore" accept=".tsv,.txt"></label></div></section>
 <section><h2>Comparison</h2><p id="status" role="status">Open your Subsurface logbook to get started.</p><div id="results"></div></section></main>
-<script src="app.js"></script></html>
+<dialog id="writeDialog"><form id="writeForm"><h2>Add to PADI</h2><p id="writeSummary"></p><label>Title<input name="title" required maxlength="200"></label><label>Dive type<select name="kind" required><option value="">Choose type</option><option value="BeachShore">Beach / shore</option><option>Boat</option><option>Other</option></select></label><button>Save this dive to PADI</button><button id="writeCancel" type="button">Cancel</button></form></dialog>
+<script src="app.js"></script><script src="connector.js"></script></html>
