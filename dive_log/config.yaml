@@ -1,11 +1,11 @@
 name: Dive Log
 slug: dive_log
-version: "0.1.1"
-description: Compare your PADI dives with your Subsurface logbook.
+version: "0.2.0"
+description: Open your PADI logbook, save dives locally and compare with Subsurface.
 arch: [amd64, aarch64]
 startup: application
 boot: auto
-init: false
+init: true
 ingress: true
 ingress_port: 8099
 panel_icon: mdi:diving-scuba

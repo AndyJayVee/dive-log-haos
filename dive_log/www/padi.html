@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PADI logbook · Dive Log</title><link rel="stylesheet" href="style.css">
+<main><a href="./">Back to Dive Log</a><h1>PADI logbook</h1>
+<section><button id="open">Open PADI website</button> <button id="close" hidden>Close PADI session</button>
+<p>Sign in on the PADI website, open one dive, then read its details. On a phone, use the keyboard button in the browser’s side toolbar.</p>
+<iframe hidden title="PADI browser" id="screen" style="width:100%;height:65vh;border:0"></iframe>
+<button hidden id="read">Read this dive</button><p role="status" id="status"></p></section>
+<section hidden id="review"><h2>Review dive</h2><p>Keep the details you want in your logbook.</p><label>Dive name or date<input id="name" maxlength="200"></label><label>Dive details<textarea id="details" rows="12"></textarea></label><button id="save">Save to Home Assistant</button></section>
+<section><h2>Saved dives</h2><div id="archive"></div></section></main>
+<script src="padi.js"></script></html>
