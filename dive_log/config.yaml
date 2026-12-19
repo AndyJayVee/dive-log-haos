@@ -1,6 +1,6 @@
 name: Dive Log
 slug: dive_log
-version: "0.3.0"
+version: "0.3.1"
 description: Open your PADI logbook, save dives locally and compare with Subsurface.
 arch: [amd64, aarch64]
 startup: application

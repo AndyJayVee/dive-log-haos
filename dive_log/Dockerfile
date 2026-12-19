@@ -17,5 +17,6 @@ COPY --from=padi /usr/local/bin/node /usr/local/bin/node
 COPY --from=padi /opt/padi /opt/padi
 WORKDIR /app
 COPY www/ www/
+COPY icon.png www/icon.png
 COPY bridge.mjs connector.py server.py scroll.js start.sh ./
 CMD ["sh", "start.sh"]

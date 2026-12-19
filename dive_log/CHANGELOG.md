@@ -1,3 +1,6 @@
+## 0.3.1
+- Add the Dive Log icon to the Home Assistant app store and web interface.
+
 ## 0.3.0
 - Connect directly through the bundled PADI-MCP adapter, import full metric records and add individually reviewed Subsurface dives.
 
